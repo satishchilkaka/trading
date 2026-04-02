@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StockPulse AI — Intelligent Market Predictions</title>
+    <meta name="description" content="AI-powered stock market prediction platform using XGBoost, ARIMA, and multi-model ensemble analysis with geopolitical sentiment scoring.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="index.css">
+</head>
+<body>
+    <!-- Animated background -->
+    <div class="bg-grid"></div>
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+    <div class="bg-glow bg-glow-3"></div>
+
+    <!-- Header -->
+    <header class="header" id="header">
+        <div class="header-content">
+            <div class="logo-section">
+                <div class="logo-icon">
+                    <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                        <defs>
+                            <linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#06d6a0"/>
+                                <stop offset="100%" style="stop-color:#118ab2"/>
+                            </linearGradient>
+                        </defs>
+                        <path d="M4 24L10 16L16 20L22 8L28 12" stroke="url(#logoGrad)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="10" cy="16" r="2" fill="#06d6a0"/>
+                        <circle cx="16" cy="20" r="2" fill="#06d6a0"/>
+                        <circle cx="22" cy="8" r="2" fill="#118ab2"/>
+                        <circle cx="28" cy="12" r="2" fill="#118ab2"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="logo-text">StockPulse<span class="logo-ai">AI</span></h1>
+                    <p class="logo-subtitle">Multi-Model Ensemble Predictor</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <div class="live-badge" id="liveBadge">
+                    <span class="live-dot"></span>
+                    <span id="lastUpdated">Loading...</span>
+                </div>
+                <button class="refresh-btn" id="refreshBtn" onclick="refreshData()">
+                    <svg class="refresh-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M23 4v6h-6M1 20v-6h6"/>
+                        <path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/>
+                    </svg>
+                    <span>Refresh Predictions</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Market Tabs -->
+        <nav class="market-tabs" id="marketTabs">
+            <button class="tab-btn active" id="tab-us" onclick="switchTab('us')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+                </svg>
+                <span>🇺🇸 US Stocks</span>
+            </button>
+            <button class="tab-btn" id="tab-india" onclick="switchTab('india')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+                </svg>
+                <span>🇮🇳 Indian Stocks</span>
+            </button>
+        </nav>
+
+        <!-- Prediction Dates Bar -->
+        <section class="dates-bar" id="datesBar">
+            <div class="date-chip">
+                <span class="date-label">Today</span>
+                <span class="date-value" id="dateToday">—</span>
+            </div>
+            <div class="date-chip">
+                <span class="date-label">Tomorrow</span>
+                <span class="date-value" id="dateTomorrow">—</span>
+            </div>
+            <div class="date-chip">
+                <span class="date-label">Day After</span>
+                <span class="date-value" id="dateDayAfter">—</span>
+            </div>
+            <div class="date-chip">
+                <span class="date-label">Next Week</span>
+                <span class="date-value" id="dateNextWeek">—</span>
+            </div>
+        </section>
+
+        <!-- Geopolitical Events -->
+        <section class="geo-events-section" id="geoEventsSection">
+            <h2 class="section-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <path d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/>
+                </svg>
+                Active Geopolitical Events
+            </h2>
+            <div class="geo-events-list" id="geoEventsList"></div>
+        </section>
+
+        <!-- Statistics & Sort Controls -->
+        <section class="info-bar" id="infoBar" style="justify-content: space-between; align-items: center;">
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <div class="info-chip features-chip">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+                    </svg>
+                    <span id="featuresUsed">10+ Features</span>
+                </div>
+                <div class="info-chip stocks-chip">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="7" height="7"/>
+                        <rect x="14" y="3" width="7" height="7"/>
+                        <rect x="14" y="14" width="7" height="7"/>
+                        <rect x="3" y="14" width="7" height="7"/>
+                    </svg>
+                    <span id="stocksCount">17 Stocks</span>
+                </div>
+            </div>
+            
+            <div class="sort-controls info-chip" style="background: var(--bg-card); border-color: var(--border-subtle); color: var(--text-primary);">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--text-dim);">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <polyline points="19 12 12 19 5 12"></polyline>
+                </svg>
+                <select id="sortSelect" onchange="renderCurrentTab()" style="background: transparent; color: inherit; border: none; font-size: 13px; font-weight: 500; outline: none; cursor: pointer; padding-right: 5px;">
+                    <option value="performance_desc">Sort: Performance (High to Low)</option>
+                    <option value="market_cap_desc">Sort: Market Cap (High to Low)</option>
+                </select>
+            </div>
+        </section>
+
+        <!-- Loading State -->
+        <div class="loading-overlay" id="loadingOverlay">
+            <div class="loading-spinner">
+                <div class="spinner-ring"></div>
+                <div class="spinner-ring spinner-ring-2"></div>
+                <div class="spinner-ring spinner-ring-3"></div>
+            </div>
+            <p class="loading-text">Running AI Predictions...</p>
+            <p class="loading-subtext">Analyzing 17 stocks with 6 models & 26 features</p>
+        </div>
+
+        <!-- Stock Cards Grid -->
+        <section class="stocks-grid" id="stocksGrid"></section>
+
+        <!-- Model Detail Modal -->
+        <div class="modal-overlay" id="modalOverlay" onclick="closeModal()">
+            <div class="modal-content" onclick="event.stopPropagation()">
+                <button class="modal-close" onclick="closeModal()">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"/>
+                        <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+                <div id="modalBody"></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <p class="footer-disclaimer">⚠️ Predictions are for educational purposes only. Not financial advice. Past performance does not guarantee future results.</p>
+            <p class="footer-tech">Powered by XGBoost, Random Forest, ARIMA, Gradient Boosting, Exponential Smoothing & Linear Regression</p>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>

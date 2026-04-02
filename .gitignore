@@ -1,0 +1,8 @@
+.venv/
+.env
+Stock_Predictions_Data.xlsx
+Stock_Predictions_Data.csv
+node_modules/
+.firebase/
+firebase-debug.log
+__pycache__/
