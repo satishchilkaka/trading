@@ -45,6 +45,10 @@ async function loadAllData() {
         } else {
             switchTab('india');
         }
+        
+        // Fetch real-time prices right after initializing the static predictions
+        fetchLivePrices();
+
     } catch (err) {
         console.error('Error loading data:', err);
         showError(`Error occurred: ${err.message}<br><small>${err.stack}</small>`);
@@ -72,6 +76,49 @@ function switchTab(tab) {
     }
 }
 
+async function fetchLivePrices() {
+    if (!stockData || !stockData.stocks) return;
+
+    try {
+        // Collect all tickers for the current tab
+        const tickers = stockData.stocks.map(s => s.yf_ticker || s.ticker).join(',');
+        if (!tickers) return;
+
+        const yfUrl = `https://query1.finance.yahoo.com/v7/finance/quote?symbols=${tickers}`;
+        // Using a reliable public CORS proxy to bypass browser security for Yahoo API
+        const proxyUrl = `https://corsproxy.io/?url=${encodeURIComponent(yfUrl)}`;
+
+        const res = await fetch(proxyUrl);
+        if (res.ok) {
+            const data = await res.json();
+            const quotes = data.quoteResponse.result;
+
+            if (quotes && quotes.length > 0) {
+                let updated = false;
+                for (let quote of quotes) {
+                    const stock = stockData.stocks.find(s => (s.yf_ticker || s.ticker) === quote.symbol);
+                    if (stock && quote.regularMarketPrice) {
+                        if (stock.current_price !== quote.regularMarketPrice) {
+                            stock.current_price = quote.regularMarketPrice;
+                            updated = true;
+                        }
+                    }
+                }
+                
+                // If prices changed, re-render the view
+                if (updated) {
+                    renderCurrentTab();
+                }
+            }
+        }
+    } catch (err) {
+        console.warn("Failed to fetch live prices silently:", err);
+    }
+}
+
+// Automatically poll for live prices every 30 seconds
+setInterval(fetchLivePrices, 30000);
+
 async function refreshData() {
     const btn = document.getElementById('refreshBtn');
     btn.classList.add('loading');
@@ -79,29 +126,11 @@ async function refreshData() {
     showLoading(true);
 
     try {
-        // Build absolute or relative URL based on where it's hosted
-        // Assuming rewrites in firebase.json send /api/refresh_predictions to the function
-        let apiUrl = `/api/refresh_predictions?market=${currentTab.toUpperCase()}`;
-        
-        // Also support fallback for local dev if not using rewrites
-        if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
-            const projectId = 'stockpulse-ai-209ed'; // Matches actual project
-            apiUrl = `http://localhost:5001/${projectId}/us-central1/refresh_predictions?market=${currentTab.toUpperCase()}`;
-        }
-
-        const res = await fetch(apiUrl);
-        if (res.ok) {
-            const data = await res.json();
-            marketData[currentTab] = data;
-            stockData = data;
-            renderCurrentTab();
-            showLoading(false);
-        } else {
-            throw new Error(`Failed to refresh predictions. Status: ${res.status}`);
-        }
+        await fetchLivePrices();
+        showLoading(false);
     } catch (err) {
         console.error('Error refreshing data:', err);
-        showError(`Failed to fetch live market data from API: ${err.message}. Ensure Firebase backend is running.`);
+        showError(`Failed to fetch live market data from Yahoo API: ${err.message}`);
         showLoading(false);
     } finally {
         btn.classList.remove('loading');
